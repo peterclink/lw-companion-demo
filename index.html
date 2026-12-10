@@ -158,12 +158,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes pulse{50%{filter:brightness(1.18)}}
 @media (prefers-reduced-motion:reduce){.gbanner .rays,.gbanner::after,.golden .ev::after,.sparks{animation:none!important;display:none}.golden .ev,.x2,.gb-in>.gi{animation:none}}
 
-/* compact (free) cards */
-.cmp{display:flex;align-items:center;gap:8px;padding:8px 10px}
-.cmp>.tile{width:46px;height:46px}
-.cmp .vsimg{width:46px;height:46px}
-.cmp-t{min-width:0;font-size:15px;line-height:1.1}.cmp-t .ph-t{font-size:12px;margin-top:2px}
-.cmp .icons{margin-left:auto;display:flex;gap:4px;flex:none}.cmp .icons .tile{width:32px;height:32px;border-radius:7px}
+/* normal hours: minimal white cards for everyone (free and paid); colour/gold is reserved for golden hour */
+.lite .w.ev:not(.ev-gold){background:#fff;border:1px solid #ffffff55;box-shadow:0 2px 8px #0003}
+.lite .w.ev:not(.ev-gold) .ev-h{background:#fff!important;color:#1e2a3d;border-bottom:1px solid #eceef1}
+.lite .w.ev:not(.ev-gold) .ev-t{text-shadow:none;color:#1e2a3d}
+.lite .w.ev:not(.ev-gold) .ev-b{background:#fff;color:#1e2a3d}
+.lite .w.ev:not(.ev-gold) .timer{background:#f1f3f6;color:#1e2a3d}
+.lite .w.ev:not(.ev-gold) .tile,.lite .mini .tile{background:#f1f3f6;border:1px solid #e3e6ea;box-shadow:none}
+.lite .w.ev:not(.ev-gold) .it{background:#f7f8fa;border:1px solid #eceef1}
+.lite .w.ev:not(.ev-gold) .ph-t,.lite .mini .l,.lite .mini .s{color:#7a8494}
+.lite .w.ev:not(.ev-gold) .g6{color:#1e2a3d}
+.lite .mini{background:#fff;border:1px solid #ffffff55;box-shadow:0 2px 8px #0003;color:#1e2a3d}
+.lite .alli,.lite .ad{box-shadow:0 2px 8px #0003}
+.lite .sw .ev-h{background:#fff!important;color:#1e2a3d;border-bottom:1px solid #eceef1}.lite .sw .ev-t{text-shadow:none;color:#1e2a3d}.lite .sw .ev-b{background:#fff;color:#1e2a3d}.lite .sw .tile{background:#f1f3f6;border:1px solid #e3e6ea;box-shadow:none}.lite .sw{box-shadow:0 2px 8px #0003;border:1px solid #ffffff55}
+/* breathing room around the unified golden card */
+.ev-gold{margin-top:14px;margin-bottom:12px}
+.ev-gold .gb-in{padding:12px 12px 10px}
 /* unified golden card */
 .ev-gold .gbanner{display:block;margin:0;border:0;border-radius:0;box-shadow:none}
 .ev-gold .ev-b{padding:10px}
@@ -328,7 +338,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
   <section class="view app" id="alliance"></section>
   <section class="view app" id="arms"></section>
   <section class="view app" id="vs"></section>
-  <section class="view app gal" id="gallery"></section>
+  <section class="view app gal lite" id="gallery"></section>
 
   <section class="view app" id="redirect">
     <div style="margin-top:200px;text-align:center" class="pad">
@@ -509,14 +519,8 @@ function wVS(){const c=current();
      <div class="vsside"><img class="vsimg" src="${src('vs-badge')}" alt="VS"><div class="vs-n gf">${t(c.vs.n)}</div></div>
      <div class="grid6">${c.vs.items.map(i=>`<div class="g6">${T(i[0])}<div>${t(i[1])}</div></div>`).join('')}</div>
    </div></div>`}
-/* free users get compact cards; during golden hour Arms Race + VS merge into one card */
-function wEvents(){const c=current();if(c.gold)return wGold(!S.sub);return S.sub?wArms()+wVS():wArmsMini()+wVSMini()}
-function wArmsMini(){const c=current();return `<div class="w ev ev-orange" onclick="go('arms')">
-   <div class="ev-h"><span class="ev-t gf ol">${I('@arms-badge')}Arms Race</span>${timer()}</div>
-   <div class="ev-b cmp">${T(c.ph.e)}<div class="cmp-t"><div class="gf">${t(c.ph.n)}</div><div class="ph-t">${win()}</div></div><div class="icons">${c.ph.items.map(i=>T(i[0])).join('')}</div></div></div>`}
-function wVSMini(){const c=current();return `<div class="w ev ev-blue" onclick="go('vs')">
-   <div class="ev-h"><span class="ev-t gf ol">VS Duel</span><span class="timer gf">${I('@calendar')}${t(DAYS[c.d]).toUpperCase()}</span></div>
-   <div class="ev-b cmp"><img class="vsimg" src="${src('vs-badge')}" alt="VS"><div class="cmp-t"><div class="gf">${t(c.vs.n)}</div></div><div class="icons">${c.vs.items.slice(0,3).map(i=>T(i[0])).join('')}</div></div></div>`}
+/* during golden hour Arms Race + VS merge into one card */
+function wEvents(){const c=current();if(c.gold)return wGold(!S.sub);return wArms()+wVS()}
 function wGold(compact){const c=current(),own=new Set(c.ph.items.map(i=>i[0])),extra=c.vs.items.filter(i=>!own.has(i[0]));
   return `<div class="w ev ev-gold ${compact?'compact':''}" onclick="go('arms')">
    <div class="gbanner"><div class="rays"></div><div class="gb-in">${I('@arms-badge')}<div><div class="gb-t gf ol">${t('GOLDEN HOUR')}</div><div class="gb-s">Arms Race + VS · ${t('ends in')} <span data-cd>${countdown()}</span></div></div><div class="x2 gf ol">×2</div></div></div>
@@ -531,8 +535,8 @@ function wSponsor(){return `<div class="w sponsor" onclick="openSponsor()">
 
 function renderHome(){const c=current();
   const el=document.getElementById('home');
-  el.className='view'+(el.classList.contains('active')?' active':'')+(c.gold?' golden':'');
-  el.innerHTML=`${wAlliance()}${S.sub?wTrain()+wMinis():''}
+  el.className='view'+(el.classList.contains('active')?' active':'')+(c.gold?' golden':'')+' lite';
+  el.innerHTML=`${wAlliance()}${wTrain()}${wMinis()}
    ${wEvents()}${wSponsor()}
    <div class="dots"><i></i><i></i><i></i></div>
    <div class="dock"><div class="dapp" style="background:#ffffff2a"></div><div class="dapp" style="background:#ffffff2a"></div><div class="dapp" style="background:url(assets/g/appicon.jpg) center/cover" onclick="go('arms')"></div><div class="dapp" style="background:#ffffff2a"></div></div>`;
