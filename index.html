@@ -160,17 +160,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* normal hours: minimal white cards for everyone (free and paid); colour/gold is reserved for golden hour */
 .lite .w.ev:not(.ev-gold){background:#fff;border:1px solid #ffffff55;box-shadow:0 2px 8px #0003}
-.lite .w.ev:not(.ev-gold) .ev-h{background:#fff!important;color:#1e2a3d;border-bottom:1px solid #eceef1}
-.lite .w.ev:not(.ev-gold) .ev-t{text-shadow:none;color:#1e2a3d}
+.lite .w.ev:not(.ev-gold) .ev-h{background:linear-gradient(#2d3b53,#1e2a3d)!important;color:#fff;border-bottom:0}
+.lite .w.ev:not(.ev-gold) .ev-t{text-shadow:none;color:#fff}
+.lite .w.ev:not(.ev-gold) .ev-h .timer{background:#ffffff1f;color:#fff}
 .lite .w.ev:not(.ev-gold) .ev-b{background:#fff;color:#1e2a3d}
-.lite .w.ev:not(.ev-gold) .timer{background:#f1f3f6;color:#1e2a3d}
+
 .lite .w.ev:not(.ev-gold) .tile,.lite .mini .tile{background:#f1f3f6;border:1px solid #e3e6ea;box-shadow:none}
 .lite .w.ev:not(.ev-gold) .it{background:#f7f8fa;border:1px solid #eceef1}
 .lite .w.ev:not(.ev-gold) .ph-t,.lite .mini .l,.lite .mini .s{color:#7a8494}
 .lite .w.ev:not(.ev-gold) .g6{color:#1e2a3d}
 .lite .mini{background:#fff;border:1px solid #ffffff55;box-shadow:0 2px 8px #0003;color:#1e2a3d}
 .lite .alli,.lite .ad{box-shadow:0 2px 8px #0003}
-.lite .sw .ev-h{background:#fff!important;color:#1e2a3d;border-bottom:1px solid #eceef1}.lite .sw .ev-t{text-shadow:none;color:#1e2a3d}.lite .sw .ev-b{background:#fff;color:#1e2a3d}.lite .sw .tile{background:#f1f3f6;border:1px solid #e3e6ea;box-shadow:none}.lite .sw{box-shadow:0 2px 8px #0003;border:1px solid #ffffff55}
+.lite .sw .ev-h{background:linear-gradient(#2d3b53,#1e2a3d)!important;color:#fff;border-bottom:0}.lite .sw .ev-t{text-shadow:none;color:#fff}.lite .sw .ev-b .timer{background:#f1f3f6;color:#1e2a3d}.lite .sw .ev-b{background:#fff;color:#1e2a3d}.lite .sw .tile{background:#f1f3f6;border:1px solid #e3e6ea;box-shadow:none}.lite .sw{box-shadow:0 2px 8px #0003;border:1px solid #ffffff55}
 /* breathing room around the unified golden card */
 .ev-gold{margin-top:14px;margin-bottom:12px}
 .ev-gold .gb-in{padding:12px 12px 10px}
@@ -187,6 +188,51 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .also{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:10px;font-family:var(--font);font-size:13px;color:var(--brown2)}
 .also .tile{width:30px;height:30px;border-radius:7px;border-width:1px}
 .ev-gold.compact .combo .tile{width:50px;height:50px}.ev-gold.compact .combo .vsimg{width:56px;height:56px}
+
+/* compact event cards: everything fits on one phone screen */
+.ev-h{padding:5px 10px}.ev-t{font-size:17px}.ev-t .gi{width:26px;height:26px}
+.row-b{display:flex;align-items:center;gap:8px;padding:6px 8px}
+.lead{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+.lead>.tile{width:52px;height:52px;border-radius:12px}
+.lead-t{min-width:0;font-size:15px;line-height:1.05}.lead-t .ph-t{font-size:11px;margin-top:3px}
+.cells{display:flex;gap:3px;flex:none}
+.cell{width:58px;text-align:center;font-size:9.5px;font-weight:800;line-height:1.05;color:inherit}
+.cell .tile{width:40px;height:40px;border-radius:9px;margin-bottom:3px}
+.lite .cell .tile{background:#eef1f5;border:1px solid #dfe3e8}
+.cell span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:2.1em;word-break:normal;overflow-wrap:normal}
+.row-b .vsimg{width:52px;height:52px;flex:none}
+.ev-blue .cells{flex:1;justify-content:space-between;gap:1px}.ev-blue .cell{width:auto;flex:1;min-width:0;font-size:9px}.ev-blue .cell .tile{width:38px;height:38px}
+.golden .cell .tile{box-shadow:0 0 0 2px #ffd23f,0 0 8px #ffc42e}
+.trainw{height:70px;margin:6px 0 4px}.trainw .trainimg{max-height:64px}
+.sponsor{padding:8px 12px}.sponsor .p{font-size:32px}.vault{width:66px;height:66px}
+.ev{margin-bottom:8px}
+/* golden card, compact */
+.ev-gold{margin-top:10px;margin-bottom:10px}
+.ev-gold .gb-in{padding:8px 10px}.gb-in>.gi{width:36px;height:36px}.gb-t{font-size:21px}.x2{width:48px;height:48px;font-size:24px}
+.ev-gold .ev-b{padding:8px 10px}
+.gtop{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.gtop .combo{gap:4px;flex:none}.gtop .combo .tile{width:46px;height:46px;border-radius:10px}.gtop .combo .vsimg{width:50px;height:50px}.gtop .plus{font-size:22px}
+.gtop .gold-n{margin:0;text-align:left;font-size:16px;line-height:1.1}
+.gitems .it{flex-direction:row;padding:4px 6px 4px 4px;gap:5px;font-size:11px;text-align:left}
+.gitems .it .tile{width:30px;height:30px;flex:none}
+.ev-gold .also{margin-top:7px}
+
+/* fixed-height slot: normal (Arms Race + VS) and golden (unified) occupy exactly the same space, so nothing jumps */
+.evs{height:258px;display:flex;flex-direction:column;gap:8px;margin:8px 0 10px}
+.evs>.ev{margin:0;flex:1;display:flex;flex-direction:column;min-height:0}
+.evs>.ev>.ev-b{flex:1}
+.evs>.ev-gold>.ev-b{display:flex;flex-direction:column;justify-content:center}
+.ev-blue .cell{font-size:8.5px}
+
+/* icon + label side by side, so long words never get cut */
+.ilist{display:flex;flex-direction:column;gap:2px;flex:none;width:52%}.ilist .irow .tile{width:23px;height:23px;border-radius:6px}
+.igrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 6px;width:100%}.igrid .irow .tile{width:28px;height:28px}
+.irow{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;font-weight:800;line-height:1.1}
+.irow .tile{width:30px;height:30px;border-radius:7px;flex:none}
+.irow span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.igrid .irow{font-size:11px}.igrid .irow span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
+.lite .irow .tile{background:#eef1f5;border:1px solid #dfe3e8;box-shadow:none}
+.golden .irow .tile{box-shadow:0 0 0 2px #ffd23f,0 0 8px #ffc42e}
 
 /* ---------- app screens: game-style pages ---------- */
 .view.app{background:var(--paper);color:var(--brown);padding:0 0 24px}
@@ -403,8 +449,8 @@ const PT={
  'Mon':'Seg','Tue':'Ter','Wed':'Qua','Thu':'Qui','Fri':'Sex','Sat':'Sáb','Sun':'Dom',
  'City Building':'Construção','Unit Progression':'Evolução de Tropas','Tech Research':'Pesquisa','Drone Boost':'Melhoria de Drone','Hero Advancement':'Evolução de Heróis','All-Out':'Tudo',
  'Build':'Construção','Speed-up':'Acelerador','Speed-ups':'Aceleradores','Survivors':'Sobreviventes','Train':'Treino','Promote':'Promover','Tech':'Pesquisa','Diamonds':'Diamantes','Diamond':'Diamante',
- 'Drone Parts':'Peças de Drone','Battle Data':'Dados de Batalha','Stamina':'Energia','Hero EXP':'EXP de Herói','Recruit':'Recrutar','Skill Medal':'Medalha de Habilidade','All':'Tudo',
- 'Radar':'Radar','Drone Comp.':'Comp. de Drone','Valor Badge':'Medalha de Valor','Technology':'Tecnologia','Shards':'Fragmentos','Kills':'Abates','Heal':'Cura','Defense':'Defesa','Claim':'Resgatar','Chests':'Baús','Shop':'Loja',
+ 'Drone Parts':'Peças Drone','Battle Data':'Dados Batalha','Stamina':'Energia','Hero EXP':'EXP Herói','Recruit':'Recrutar','Skill Medal':'Medalhas','All':'Tudo',
+ 'Radar':'Radar','Drone Comp.':'Comp. Drone','Valor Badge':'Valor','Technology':'Tecnologia','Shards':'Fragmentos','Kills':'Abates','Heal':'Cura','Defense':'Defesa','Claim':'Resgatar','Chests':'Baús','Shop':'Loja',
  'Radar Training':'Treino de Radar','Base Expansion':'Expansão da Base','Age of Science':'Era da Ciência','Train Heroes':'Treinar Heróis','Total Mobilization':'Mobilização Total','Enemy Buster':'Caça-Inimigos','Rest Day':'Dia de Descanso',
  'OFFER':'OFERTA',' — CODE: ':' — CUPOM: ','Top-up':'Recarga','GOLDEN HOUR ×2':'HORA DOURADA ×2','GOLDEN HOUR':'HORA DOURADA','ends in':'termina em','Golden Hour':'Hora Dourada',
  'Alliance Pass':'Passe da Aliança','No ads · Synced alliance widgets':'Sem anúncios · Widgets da aliança sincronizados',"R5/R4 notices on every member's home screen":'Avisos do R5/R4 na tela inicial de todos os membros',
@@ -463,7 +509,7 @@ const VS={
   2:{n:'Base Expansion',e:'@hq',match:'build',items:[['@speedup-build','Build'],['@speedup','Speed-up'],['@survivor','Survivors'],['@valor','Valor Badge'],['@diamond','Diamond'],['@drone-comp','Drone Comp.']]},
   3:{n:'Age of Science',e:'@tech-center',match:'tech',items:[['@speedup-research','Technology'],['@speedup','Speed-up'],['@valor','Valor Badge'],['@radar','Radar'],['@diamond','Diamond'],['@drone-comp','Drone Comp.']]},
   4:{n:'Train Heroes',e:'@ur-badge',match:'hero',items:[['@recruit','Recruit'],['@hero-exp','Hero EXP'],['@skill-medal','Skill Medal'],['@shard','Shards'],['@diamond','Diamond'],['@drone-comp','Drone Comp.']]},
-  5:{n:'Total Mobilization',e:'@training-base',match:'units',items:[['@speedup','Speed-ups'],['@speedup-train','Train'],['@speedup-research','Tech'],['@speedup-build','Build'],['@radar','Radar'],['@diamond','Diamond']]},
+  5:{n:'Total Mobilization',e:'@training-base',match:'units',items:[['@speedup','Speed-up'],['@speedup-train','Train'],['@speedup-research','Tech'],['@speedup-build','Build'],['@radar','Radar'],['@diamond','Diamond']]},
   6:{n:'Enemy Buster',e:'@minigun',match:'allout',items:[['@zombie','Kills'],['@speedup-heal','Heal'],['@speedup-train','Train'],['@speedup','Speed-up'],['@shield','Defense'],['@diamond','Diamond']]},
   0:{n:'Rest Day',e:'@luxury-chest',match:null,items:[['@luxury-chest','Claim'],['@resource-chest','Chests'],['@gold-bricks','Shop']]}
 };
@@ -508,25 +554,23 @@ function wMinis(){const L=!S.sub,c=L?"go('paywall')":"openAlliance()",v=x=>L?LOC
 function wArms(){const c=current();
   return `<div class="w ev ev-orange" onclick="go('arms')">
    <div class="ev-h"><span class="ev-t gf ol">${I('@arms-badge')}Arms Race</span>${timer()}</div>
-   <div class="ev-b arms-b">
-     <div class="phase">${T(c.ph.e)}<div class="ph-n gf">${t(c.ph.n)}</div><div class="ph-t">${win()}</div></div>
-     <div class="items">${c.ph.items.map(i=>`<div class="it">${T(i[0])}<span class="gf">${t(i[1])}</span></div>`).join('')}</div>
+   <div class="ev-b row-b">
+     <div class="lead">${T(c.ph.e)}<div class="lead-t"><div class="gf">${t(c.ph.n)}</div><div class="ph-t">${win()}</div></div></div>
+     <div class="ilist">${c.ph.items.map(i=>`<div class="irow">${T(i[0])}<span>${t(i[1])}</span></div>`).join('')}</div>
    </div></div>`}
 function wVS(){const c=current();
   return `<div class="w ev ev-blue" onclick="go('vs')">
-   <div class="ev-h"><span class="ev-t gf ol">VS Duel</span><span class="timer gf">${I('@calendar')}${t(DAYS[c.d]).toUpperCase()}</span></div>
-   <div class="ev-b vs-b">
-     <div class="vsside"><img class="vsimg" src="${src('vs-badge')}" alt="VS"><div class="vs-n gf">${t(c.vs.n)}</div></div>
-     <div class="grid6">${c.vs.items.map(i=>`<div class="g6">${T(i[0])}<div>${t(i[1])}</div></div>`).join('')}</div>
+   <div class="ev-h"><span class="ev-t gf ol">${I('@vs-badge')}${t(c.vs.n)}</span><span class="timer gf">${I('@calendar')}${t(DAYS[c.d]).toUpperCase()}</span></div>
+   <div class="ev-b row-b">
+     <div class="igrid">${c.vs.items.map(i=>`<div class="irow">${T(i[0])}<span>${t(i[1])}</span></div>`).join('')}</div>
    </div></div>`}
 /* during golden hour Arms Race + VS merge into one card */
-function wEvents(){const c=current();if(c.gold)return wGold(!S.sub);return wArms()+wVS()}
+function wEvents(){const c=current();return `<div class="evs">${c.gold?wGold(!S.sub):wArms()+wVS()}</div>`}
 function wGold(compact){const c=current(),own=new Set(c.ph.items.map(i=>i[0])),extra=c.vs.items.filter(i=>!own.has(i[0]));
   return `<div class="w ev ev-gold ${compact?'compact':''}" onclick="go('arms')">
    <div class="gbanner"><div class="rays"></div><div class="gb-in">${I('@arms-badge')}<div><div class="gb-t gf ol">${t('GOLDEN HOUR')}</div><div class="gb-s">Arms Race + VS · ${t('ends in')} <span data-cd>${countdown()}</span></div></div><div class="x2 gf ol">×2</div></div></div>
    <div class="ev-b">
-     <div class="combo">${T(c.ph.e)}<span class="plus gf">+</span><img class="vsimg" src="${src('vs-badge')}" alt="VS"></div>
-     <div class="gold-n gf">${t(c.ph.n)} × ${t(c.vs.n)}</div>
+     <div class="gtop"><div class="combo">${T(c.ph.e)}<span class="plus gf">+</span><img class="vsimg" src="${src('vs-badge')}" alt="VS"></div><div class="gold-n gf">${t(c.ph.n)}<br>× ${t(c.vs.n)}</div></div>
      <div class="gitems">${c.ph.items.map(i=>`<div class="it">${T(i[0])}<span class="gf">${t(i[1])}</span></div>`).join('')}</div>
      ${!compact&&extra.length?`<div class="also">+ VS ${extra.map(i=>T(i[0])).join('')}</div>`:''}
    </div></div>`}
