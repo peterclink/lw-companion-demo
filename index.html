@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e2a3d">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LW Companion">
+<link rel="apple-touch-icon" href="assets/g/appicon.jpg"><link rel="icon" href="assets/g/appicon.jpg">
+<title>LW Companion — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+/* Palette sampled from Last War's own UI: navy title bars, cream panels, orange event headers,
+   blue/green 3D buttons, rarity-coloured item tiles. */
+:root{
+  --navy:#1e2a3d; --navy2:#2d3b53; --cream:#fbf2de; --cream2:#f2e1bb; --line:#dcc08a;
+  --brown:#4e3116; --brown2:#8b6238; --orange:#ff9f2e; --orange2:#ffcd6b;
+  --blue:#39b8ff; --blue2:#1f78e0; --green:#8fe34f; --green2:#3aae29; --gold:#ffd23f; --gold2:#ff9f1c;
+  --red:#e2382c; --red2:#a3150e; --paper:#eadfc6;
+  --font:"Lilita One","Arial Black",Impact,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#0b0f16 radial-gradient(circle at 30% 20%,#1b2638 0,#0b0f16 60%);color:#fff;display:flex;align-items:center;justify-content:center;gap:48px;min-height:100vh;padding:24px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.ol{text-shadow:-1px -1px 0 #1d1208,1px -1px 0 #1d1208,-1px 1px 0 #1d1208,1px 1px 0 #1d1208,0 2px 0 #1d1208}
+.gf{font-family:var(--font);font-weight:400;letter-spacing:.01em}
+
+/* ---------- images ---------- */
+.gi{width:1em;height:1em;object-fit:contain;vertical-align:middle;display:inline-block}
+.gi.ph{object-fit:cover;border-radius:22%}
+.tile{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:9px;flex:none;position:relative;
+  box-shadow:inset 0 -3px 0 #0003,inset 0 2px 0 #fff5,0 1px 2px #0005;border:2px solid #fff9}
+.tile .gi{width:82%;height:82%;filter:drop-shadow(0 2px 1px #0006)}
+.tile .gi.ph{width:100%;height:100%;border-radius:7px;filter:none}
+.r-p{background:linear-gradient(#c58bff,#8a45e6)} .r-o{background:linear-gradient(#ffc76a,#f08a1c)}
+.r-b{background:linear-gradient(#6fd0ff,#2c8ae6)} .r-g{background:linear-gradient(#7ee6ad,#25a96f)}
+.r-x{background:#2d3b53}
+
+/* ---------- phone frame ---------- */
+.phone{width:390px;height:844px;border-radius:56px;background:#000;padding:12px;box-shadow:0 0 0 2px #333,0 30px 80px rgba(0,0,0,.7);position:relative;flex:none}
+.screen{width:100%;height:100%;border-radius:44px;overflow:hidden;position:relative;background:var(--paper)}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:50}
+.status{position:absolute;top:0;left:0;right:0;height:50px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font-weight:600;font-size:15px;z-index:40;pointer-events:none;color:#fff}
+.view{position:absolute;inset:0;padding:56px 12px 24px;overflow-y:auto;display:none;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.view.active{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- home screen (phone wallpaper + widgets) ---------- */
+#home{background:linear-gradient(#0d1a2bb0,#0d1a2bd9),url(assets/g/world.jpg) center 80%/cover}
+.dots{display:flex;justify-content:center;gap:8px;margin:12px 0 10px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#ffffff50}.dots i:first-child{background:#fff}
+.dock{margin:6px 4px 0;background:#ffffff26;backdrop-filter:blur(20px);border-radius:30px;padding:12px;display:flex;justify-content:space-around}
+.dapp{width:58px;height:58px;border-radius:15px}
+.w{position:relative;cursor:pointer;transition:transform .12s}
+.w:active{transform:scale(.97)}
+
+/* alliance notice — red ribbon on white, like the in-game alliance banner */
+.alli{background:#fff;color:#222;border:3px solid var(--red);border-radius:12px;padding:22px 12px 10px;font-size:13px;line-height:1.35;margin-top:10px;box-shadow:0 4px 0 #0004}
+.ribbon{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(#ff5a4a,var(--red2));color:#fff;padding:3px 36px 4px;clip-path:polygon(0 0,100% 0,92% 100%,8% 100%);font-size:16px;white-space:nowrap}
+.alli-b{display:flex;gap:8px;align-items:flex-start}.alli-b .gi{width:26px;height:26px;flex:none}
+.ad{background:repeating-linear-gradient(45deg,#f6f6f6 0 10px,#ececec 10px 20px);border:3px solid var(--red);border-radius:12px;margin-top:10px;padding:18px 12px 10px;color:#333;text-align:center;position:relative}
+.ad .tag{position:absolute;top:6px;left:8px;background:#fbbc04;color:#000;font-size:10px;font-weight:800;padding:1px 5px;border-radius:3px}
+.ad .x{position:absolute;top:6px;right:8px;font-size:11px;background:var(--red);color:#fff;padding:2px 8px;border-radius:10px;font-weight:700}
+.ad .brand{font-weight:800;font-size:16px}.ad small{display:block;color:#666;font-size:11px}
+
+/* gold train */
+.trainw{height:86px;margin:8px 0 6px;position:relative;display:flex;align-items:flex-end;justify-content:center}
+.trainw .track{position:absolute;left:-4px;right:-4px;bottom:2px;height:9px;background:repeating-linear-gradient(90deg,#6d4a25 0 6px,transparent 6px 14px),linear-gradient(transparent 2px,#9aa3ad 2px,#9aa3ad 4px,transparent 4px);border-radius:2px}
+.trainw .trainimg{position:relative;width:100%;height:auto;max-height:80px;object-fit:contain;filter:drop-shadow(0 4px 6px #000a) drop-shadow(0 0 10px #ffc42e55);margin-bottom:6px}
+.tpill{position:absolute;left:50%;top:50%;transform:translate(-50%,-62%);display:flex;align-items:center;gap:6px;background:#1e2a3dee;border:2px solid var(--gold);border-radius:12px;padding:3px 12px 3px 6px;font-size:26px;color:#fff;box-shadow:0 3px 0 #0006}
+.tpill .gi{width:30px;height:30px}
+.locked .trainimg{filter:grayscale(1) brightness(.6)}
+
+/* mini event cards */
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.mini{background:var(--cream);border:2px solid var(--line);border-radius:12px;padding:6px;display:flex;align-items:center;gap:6px;min-height:58px;min-width:0;color:var(--brown);box-shadow:0 3px 0 #0004}
+.mini .tile{width:38px;height:38px}
+.mini .l{font-size:10px;color:var(--brown2);font-weight:800}.mini .v{font-size:19px;line-height:1}
+.mini .s{font-size:9px;color:var(--brown2);font-weight:700}
+.mini.locked{filter:saturate(.3) brightness(.85)}
+.lockgi{width:26px!important;height:26px!important}
+
+/* event cards (Arms Race / VS) */
+.ev{border-radius:14px;overflow:hidden;margin-bottom:10px;border:2px solid #0006;box-shadow:0 4px 0 #0005}
+.ev-h{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;color:#fff}
+.ev-t{display:flex;align-items:center;gap:6px;font-size:19px;font-style:italic}
+.ev-t .gi{width:30px;height:30px;font-style:normal}
+.ev-orange .ev-h{background:linear-gradient(#ffc15c,#f2861b)}
+.ev-blue .ev-h{background:linear-gradient(#5cc4ff,#1f6fd6)}
+.ev-b{background:var(--cream);color:var(--brown);padding:10px}
+.timer{display:inline-flex;align-items:center;gap:4px;background:#1e2a3dd9;color:#fff;border-radius:9px;padding:2px 8px 2px 4px;font-size:13px;font-variant-numeric:tabular-nums}
+.timer .gi{width:18px;height:18px}
+.arms-b{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;align-items:center}
+.phase{text-align:center}
+.phase .tile{width:78px;height:78px;border-radius:14px}
+.ph-n{font-size:15px;margin-top:6px;line-height:1.05}
+.ph-t{font-size:13px;color:var(--brown2);font-weight:800;margin-top:2px}
+.items{display:flex;flex-direction:column;gap:6px}
+.it{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:10px;padding:3px 8px 3px 3px;font-size:14px}
+.it .tile{width:36px;height:36px}
+.vs-b{display:grid;grid-template-columns:104px 1fr;gap:8px;align-items:center}
+.vsside{text-align:center}
+.vsimg{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 5px 6px #0007)}
+.vs-n{font-size:14px;line-height:1.05;margin-top:2px}
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.g6{text-align:center;font-size:9.5px;font-weight:800;line-height:1.1;color:var(--brown)}
+.g6 .tile{width:46px;height:46px;margin-bottom:2px}
+
+/* sponsor */
+.sponsor{background:linear-gradient(100deg,#20160a 40%,#4a3410);border:2px solid #b88a2c;border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;box-shadow:0 4px 0 #0005}
+.sponsor .k{font-size:12px;color:var(--gold);font-weight:800}
+.sponsor .p{font-size:40px;line-height:1;color:#fff}
+.sponsor .s{font-size:12px;color:#e9d6a6;font-weight:700;display:flex;gap:4px;align-items:center}
+.sponsor .s .gi{width:22px;height:22px}
+.vault{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 0 12px #ffc42e88)}
+
+/* golden hour */
+.gbanner{display:none;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#fff2a8,#ffc21a 55%,#e48a00);color:#4a2600;border-radius:10px;padding:4px 8px;margin-bottom:10px;font-size:16px;border:2px solid #fff6;box-shadow:0 0 16px #ffc42eaa,0 3px 0 #0005}
+.gbanner .gi{width:26px;height:26px}
+.golden .gbanner{display:flex;animation:pulse 1.2s infinite}
+.golden .ev{border-color:#ffd23f;box-shadow:0 0 18px #ffc42ecc,0 4px 0 #0005}
+.golden .ev-h{background:linear-gradient(#fff2a8,#ffc21a 50%,#e48a00)!important;color:#4a2600}
+.golden .ev-h .ev-t{text-shadow:none}
+@keyframes pulse{50%{filter:brightness(1.18)}}
+
+/* ---------- app screens: game-style pages ---------- */
+.view.app{background:var(--paper);color:var(--brown);padding:0 0 24px}
+.top{display:flex;align-items:center;gap:10px;background:linear-gradient(#2d3b53,#1e2a3d);padding:54px 12px 10px;margin-bottom:12px;border-bottom:3px solid #0005;position:sticky;top:0;z-index:5}
+.top h2{font-size:22px;font-style:italic;color:#fff;display:flex;align-items:center;gap:8px}
+.top h2 .gi{width:32px;height:32px;font-style:normal}
+.back{width:40px;height:36px;border-radius:9px;background:linear-gradient(#6fd0ff,#2c8ae6);border:2px solid #0d2a4a;box-shadow:inset 0 -3px 0 #0003,0 2px 0 #0006;color:#fff;font-size:24px;line-height:1;display:grid;place-items:center}
+.pad{padding:0 12px}
+.card{background:var(--cream);border:2px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 3px 0 #0002}
+.card h3{font-family:var(--font);font-weight:400;font-size:15px;color:var(--brown);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.card h3 .gi{width:24px;height:24px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:12px;font-family:var(--font);font-size:19px;border:2px solid #0006;box-shadow:inset 0 -4px 0 #0003,inset 0 2px 0 #fff6,0 3px 0 #0004}
+.btn .gi{width:26px;height:26px}
+.btn.gold{background:linear-gradient(#ffe066,#ffb21c);color:#4a2600}
+.btn.green{background:linear-gradient(var(--green),var(--green2));color:#fff}
+.btn.blue{background:linear-gradient(var(--blue),var(--blue2));color:#fff}
+.btn.ghost{background:var(--cream2);color:var(--brown);border-color:var(--line)}
+.btn.green,.btn.blue{text-shadow:-1px -1px 0 #0006,1px 1px 0 #0006,0 2px 0 #0006}
+.btn+.btn{margin-top:10px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:2px dashed #dcc08a88}
+.row:last-child{border:0}
+.row .tile{width:38px;height:38px}
+.row .lbl{flex:1;font-weight:800}
+input,textarea,select{background:#fff;border:2px solid var(--line);color:var(--brown);border-radius:9px;padding:7px 9px;font:inherit;font-size:14px;font-weight:700}
+textarea{width:100%;min-height:78px;resize:vertical}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:7px 14px;border-radius:10px;background:linear-gradient(#6fd0ff,#2c8ae6);color:#fff;border:2px solid #0d2a4a;font-family:var(--font);font-size:15px;box-shadow:inset 0 -3px 0 #0003;display:inline-flex;align-items:center;gap:4px}
+.chip .gi{width:20px;height:20px}
+.chip.on{background:linear-gradient(#ffe066,#ffb21c);color:#4a2600;border-color:#7a4a00}
+.chip.off{background:#cbbd9f;border-color:#9b8a68}
+.switch{width:52px;height:30px;border-radius:15px;background:#bfae8c;position:relative;transition:.2s;flex:none;border:2px solid #0003}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 0 #0003;transition:.2s}
+.switch.on{background:var(--green2)}.switch.on::after{left:24px}
+
+/* paywall */
+.paybg{position:absolute;inset:0;background:url(assets/g/battle.jpg) center/cover;filter:brightness(.45)}
+.blurbg{filter:blur(5px) brightness(.6);pointer-events:none;user-select:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--cream);color:var(--brown);border-top:4px solid var(--orange);border-radius:24px 24px 0 0;padding:16px 16px 26px;box-shadow:0 -20px 40px #000a}
+.plan{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:#fff;margin-bottom:8px;cursor:pointer}
+.plan.on{border-color:var(--orange);background:#fff4d6;box-shadow:0 0 0 2px #ff9f2e55}
+.plan .pr{margin-left:auto;font-family:var(--font);font-size:22px;color:#e07a00}
+.plan small{display:block;color:var(--brown2);font-size:12px;font-weight:700}
+.perk{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:800;margin:5px 0}
+.perk .gi{width:26px;height:26px}
+
+/* tips pages */
+.hero{border-radius:14px;overflow:hidden;margin-bottom:12px}
+.hero .ev-b{text-align:center;padding:14px}
+.hero .tile{width:84px;height:84px;border-radius:16px}
+.hero .t{font-family:var(--font);font-size:24px;margin-top:8px}
+.video{aspect-ratio:16/9;border-radius:12px;background:linear-gradient(135deg,#3a1414,#141414);display:grid;place-items:center;position:relative;margin-bottom:12px;border:2px solid #0006;cursor:pointer}
+.video .play{width:64px;height:44px;border-radius:12px;background:#ff0000;display:grid;place-items:center;font-size:22px;color:#fff}
+.video .cap{position:absolute;left:10px;bottom:8px;font-size:12px;font-weight:700;color:#fff}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px}
+.day{padding:7px 0;border-radius:8px;text-align:center;font-family:var(--font);font-size:13px;background:linear-gradient(#3a4a66,#26334a);color:#c9d6ea;border:2px solid #0005}
+.day.on{background:linear-gradient(#ffe066,#ffb21c);color:#4a2600}
+.day.today{box-shadow:inset 0 -3px 0 var(--green)}
+.sched .row{font-variant-numeric:tabular-nums;font-weight:800}
+.sched .row.now{background:#fff1b8;border-radius:10px;padding-left:8px;padding-right:8px;border-bottom-color:transparent}
+.sched .row.match .lbl::after{content:"";display:inline-block;width:20px;height:20px;margin-left:6px;vertical-align:middle;background:url(assets/g/arms-badge.png) center/contain no-repeat}
+
+/* modal + toast */
+.modal{position:absolute;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:60;padding:22px}
+.modal.on{display:flex;animation:in .2s}
+.mbox{background:var(--cream);color:var(--brown);border:3px solid #0006;border-radius:16px;overflow:hidden;width:100%;text-align:center;box-shadow:0 6px 0 #0005}
+.mbox .mh{background:linear-gradient(#ffc15c,#f2861b);color:#fff;font-family:var(--font);font-size:22px;font-style:italic;padding:8px}
+.mbox .mbody{padding:16px}
+.code{font-family:var(--font);font-size:32px;letter-spacing:.12em;border:3px dashed #e07a00;background:#fff;border-radius:12px;padding:8px;margin:12px 0 6px;color:#e07a00;cursor:pointer}
+.toast{position:absolute;top:56px;left:12px;right:12px;background:linear-gradient(#2d3b53,#1e2a3d);color:#fff;border:2px solid var(--gold);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;z-index:70;transform:translateY(-220px);transition:.35s;box-shadow:0 10px 30px #000a}
+.toast.on{transform:none}
+.toast .ic .gi{width:34px;height:34px}
+#toastT{font-family:var(--font);font-size:18px;color:var(--gold)}
+
+/* widget gallery */
+.gal h4{font-family:var(--font);font-weight:400;font-size:14px;color:var(--brown);margin:14px 0 6px}
+.wsmall{width:180px}
+.gal .wrap{background:linear-gradient(#0d1a2bd9,#0d1a2bd9),url(assets/g/world.jpg) center/cover;border-radius:22px;padding:10px;color:#fff}
+.sw{border-radius:16px;overflow:hidden;border:2px solid #0006;box-shadow:0 4px 0 #0005}
+.sw .ev-b{text-align:center;padding:10px}
+.sw .tile{width:64px;height:64px;border-radius:12px}
+
+/* ---------- demo control panel (outside the phone) ---------- */
+.panel{width:320px;background:#121a26;border:1px solid #26354a;border-radius:20px;padding:20px;font-size:14px;align-self:center}
+.panel h1{font-size:18px;margin-bottom:4px}.panel p{color:#8fa6bf;font-size:12px;margin-bottom:14px}
+.panel h5{font-size:11px;color:#8fa6bf;letter-spacing:.1em;text-transform:uppercase;margin:16px 0 8px}
+.panel .nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.panel .nav button{background:#ffffff0c;border:1px solid #26354a;border-radius:10px;padding:8px;font-size:12px;font-weight:700;text-align:left}
+.panel .nav button:hover{border-color:var(--gold)}
+.panel .btn.ghost{background:#ffffff0c;color:#fff;border:1px solid #26354a;font-family:inherit;font-size:13px;padding:10px;box-shadow:none}
+.panel select{background:#0b1220;color:#fff;border-color:#26354a}
+.panel .switch{background:#3a4a5a}.panel .switch.on{background:var(--green2)}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+.lang{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lang button{background:#ffffff0c;border:1px solid #26354a;border-radius:10px;padding:9px;font-size:13px;font-weight:700}
+.lang button.on{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+.fab,.pclose,.hint{display:none}
+/* on a real phone the prototype fills the screen: no fake frame or status bar */
+@media (max-width:820px){
+  body{padding:0;display:block;background:#0d1a2b}
+  .phone{width:100%;height:100dvh;border-radius:0;padding:0;box-shadow:none}
+  .screen{border-radius:0}
+  .notch,.status{display:none}
+  .view{padding-top:calc(env(safe-area-inset-top) + 12px);padding-bottom:calc(env(safe-area-inset-bottom) + 80px)}
+  .view.app{padding-bottom:calc(env(safe-area-inset-bottom) + 80px)}
+  .top{padding-top:calc(env(safe-area-inset-top) + 10px)}
+  .toast{top:calc(env(safe-area-inset-top) + 10px)}
+  .sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 74px)}
+  .panel{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);width:auto;max-height:80dvh;overflow:auto;z-index:100;display:none;box-shadow:0 -10px 40px #000}
+  .panel.on{display:block}
+  body:has(.panel.on) .fab{display:none}
+  .pclose{display:grid;place-items:center;position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;background:#ffffff14;font-size:15px}
+  .fab{display:flex;align-items:center;gap:4px;position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);padding:0 14px;height:42px;border-radius:21px;background:var(--gold);color:#2a1a00;font-weight:800;z-index:101;box-shadow:0 4px 14px #000a;border:2px solid #0004}
+  .hint{display:block;position:fixed;right:14px;left:40px;bottom:calc(env(safe-area-inset-bottom) + 66px);background:#1e2a3d;color:#fff;border:2px solid var(--gold);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;z-index:101;box-shadow:0 6px 20px #000a}
+  .hint b{color:var(--gold);margin-left:6px}
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+ <div class="screen" id="screen">
+  <div class="notch"></div>
+  <div class="status"><span id="clock">9:41</span><span>5G&nbsp; 100%</span></div>
+  <div class="toast" id="toast"><span class="ic"></span><div><div id="toastT">GOLDEN HOUR</div><div style="font-size:12px;font-weight:700" id="toastSub"></div></div></div>
+
+  <section class="view active" id="home"></section>
+
+  <section class="view" id="paywall" style="padding:0"><div class="paybg"></div>
+    <div class="blurbg" style="position:relative" id="paywallBg"></div>
+    <div class="sheet">
+      <div style="text-align:center;margin-bottom:8px">
+        <img src="assets/g/logo.png" style="width:140px" alt="Last War">
+        <div class="gf" style="font-size:24px;display:flex;align-items:center;justify-content:center;gap:6px"><img class="gi" style="width:30px;height:30px" src="assets/g/vip.png" alt=""><span data-t>Alliance Pass</span></div>
+        <div style="color:var(--brown2);font-size:13px;font-weight:700" data-t>No ads · Synced alliance widgets</div>
+      </div>
+      <div class="perk"><img class="gi" src="assets/g/megaphone.png" alt=""> <span data-t>R5/R4 notices on every member's home screen</span></div>
+      <div class="perk"><img class="gi" src="assets/g/train-icon.png" alt=""><img class="gi" src="assets/g/drill-ground.png" alt=""><img class="gi" src="assets/g/capitol.png" alt=""><img class="gi ph" src="assets/g/zombie.jpg" alt=""> <span data-t>Train · Exercise · Capitol · Zombies</span></div>
+      <div class="perk"><img class="gi" src="assets/g/calendar.png" alt=""> <span data-t>Season-aware VS tips</span></div>
+      <div style="margin-top:10px">
+        <div class="plan on" data-plan="alliance" onclick="pickPlan(this)"><img class="gi" style="width:40px;height:40px" src="assets/g/alliance-center.png" alt=""><div><b data-t>Alliance</b><small data-t>R5 pays · up to 100 members</small></div><div class="pr">$9.99<small style="display:inline" data-t>/mo</small></div></div>
+        <div class="plan" data-plan="solo" onclick="pickPlan(this)"><img class="gi ph" style="width:40px;height:40px" src="assets/g/avatar.jpg" alt=""><div><b data-t>Solo</b><small data-t>No ads · season tips</small></div><div class="pr">$1.99<small style="display:inline" data-t>/mo</small></div></div>
+      </div>
+      <button class="btn gold" onclick="subscribe()" data-t>Subscribe</button>
+      <button class="btn ghost" onclick="go('home')" data-t>Not now</button>
+    </div>
+  </section>
+
+  <section class="view app" id="alliance"></section>
+  <section class="view app" id="arms"></section>
+  <section class="view app" id="vs"></section>
+  <section class="view app gal" id="gallery"></section>
+
+  <section class="view app" id="redirect">
+    <div style="margin-top:200px;text-align:center" class="pad">
+      <img src="assets/g/vault.png" style="width:120px" alt="">
+      <div class="gf" style="font-size:24px;margin:10px 0" data-t>Opening sponsor store…</div>
+      <div style="color:var(--brown2);font-size:13px;font-weight:700">sponsor.example/?ref=YOURCODE</div>
+      <button class="btn blue" style="margin-top:28px" onclick="go('home')" data-t>Back to home</button>
+    </div>
+  </section>
+
+  <div class="modal" id="couponModal" onclick="if(event.target===this)closeModal()">
+    <div class="mbox">
+      <div class="mh ol" data-t>OFFER</div>
+      <div class="mbody">
+        <img src="assets/g/gold-bricks.png" style="width:76px" alt="">
+        <div class="gf" style="font-size:24px" data-t>30% OFF · Gold Bars</div>
+        <div style="color:var(--brown2);font-size:13px;font-weight:700;margin-top:2px" data-t>First purchase · use code</div>
+        <div class="code" id="code" onclick="copyCode()">THIAGO</div>
+        <div style="font-size:12px;color:var(--brown2);font-weight:700;margin-bottom:12px" id="copied" data-t>Tap to copy</div>
+        <button class="btn green" onclick="redirect()" data-t>Go to store</button>
+        <button class="btn ghost" onclick="closeModal()" data-t>Close</button>
+      </div>
+    </div>
+  </div>
+ </div>
+</div>
+
+<button class="fab" onclick="togglePanel()"><span data-t>Demo</span> · <span id="fabLang">EN</span></button>
+<div class="hint" id="hint" onclick="this.remove()"><span data-t>Tap “Demo” to switch screens, language and subscriber mode.</span> <b>OK</b></div>
+<aside class="panel">
+  <button class="pclose" onclick="togglePanel()">✕</button>
+  <h1 data-t>Demo controls</h1>
+  <p data-t>Prototype for partner review. Not part of the app.</p>
+  <h5 data-t>Language</h5>
+  <div class="lang"><button id="lang-pt" onclick="setLang('pt')">Português (BR)</button><button id="lang-en" onclick="setLang('en')">English</button></div>
+  <h5 data-t>Screens</h5>
+  <div class="nav">
+    <button onclick="go('home')" data-t>Home + widgets</button>
+    <button onclick="go('gallery')" data-t>Widget sizes</button>
+    <button onclick="openAlliance()" data-t>Alliance</button>
+    <button onclick="go('paywall')" data-t>Paywall</button>
+    <button onclick="go('arms')" data-t>Arms Race tips</button>
+    <button onclick="go('vs')" data-t>VS tips</button>
+    <button onclick="openSponsor()" data-t>Sponsor</button>
+  </div>
+  <h5 data-t>State</h5>
+  <div class="prow"><span data-t>Subscriber</span> <div class="switch" id="swSub" onclick="toggle('sub')"></div></div>
+  <div class="prow"><span data-t>Force golden hour</span> <div class="switch" id="swGold" onclick="toggle('forceGold')"></div></div>
+  <div class="prow"><span data-t>Sponsor uses coupon</span> <div class="switch" id="swCoupon" onclick="toggle('coupon')"></div></div>
+  <div class="prow"><span data-t>Simulate day</span>
+    <select id="selDay" onchange="S.dayOverride=this.value===''?null:+this.value;save();render()"></select></div>
+  <h5>&nbsp;</h5>
+  <button class="btn ghost" onclick="localStorage.removeItem('lwc');location.reload()" data-t>Reset demo</button>
+</aside>
+
+<script>
+/* ======================= LANGUAGE ======================= */
+/* English is the key; PT holds Brazilian Portuguese. Add a language = add one more map. */
+const PT={
+ 'Ad':'Anúncio','✕ Remove':'✕ Remover','Your Ad Here':'Seu anúncio aqui','AdSense banner · tap ✕ to unlock alliance widget':'Banner AdSense · toque no ✕ para liberar o widget da aliança',
+ 'Alliance':'Aliança','TODAY':'HOJE','Today':'Hoje','Now':'Agora',
+ 'Mon':'Seg','Tue':'Ter','Wed':'Qua','Thu':'Qui','Fri':'Sex','Sat':'Sáb','Sun':'Dom',
+ 'City Building':'Construção','Unit Progression':'Evolução de Tropas','Tech Research':'Pesquisa','Drone Boost':'Melhoria de Drone','Hero Advancement':'Evolução de Heróis','All-Out':'Tudo',
+ 'Build':'Construção','Speed-up':'Acelerador','Speed-ups':'Aceleradores','Survivors':'Sobreviventes','Train':'Treino','Promote':'Promover','Tech':'Pesquisa','Diamonds':'Diamantes','Diamond':'Diamante',
+ 'Drone Parts':'Peças de Drone','Battle Data':'Dados de Batalha','Stamina':'Energia','Hero EXP':'EXP de Herói','Recruit':'Recrutar','Skill Medal':'Medalha de Habilidade','All':'Tudo',
+ 'Radar':'Radar','Drone Comp.':'Comp. de Drone','Valor Badge':'Medalha de Valor','Technology':'Tecnologia','Shards':'Fragmentos','Kills':'Abates','Heal':'Cura','Defense':'Defesa','Claim':'Resgatar','Chests':'Baús','Shop':'Loja',
+ 'Radar Training':'Treino de Radar','Base Expansion':'Expansão da Base','Age of Science':'Era da Ciência','Train Heroes':'Treinar Heróis','Total Mobilization':'Mobilização Total','Enemy Buster':'Caça-Inimigos','Rest Day':'Dia de Descanso',
+ 'OFFER':'OFERTA',' — CODE: ':' — CUPOM: ','Top-up':'Recarga','GOLDEN HOUR ×2':'HORA DOURADA ×2','GOLDEN HOUR':'HORA DOURADA','Golden Hour':'Hora Dourada',
+ 'Alliance Pass':'Passe da Aliança','No ads · Synced alliance widgets':'Sem anúncios · Widgets da aliança sincronizados',"R5/R4 notices on every member's home screen":'Avisos do R5/R4 na tela inicial de todos os membros',
+ 'Train · Exercise · Capitol · Zombies':'Trem · Exercício · Capitólio · Zumbis','Season-aware VS tips':'Dicas de VS por temporada','R5 pays · up to 100 members':'R5 paga · até 100 membros','Solo':'Individual',
+ 'No ads · season tips':'Sem anúncios · dicas da temporada','/mo':'/mês','Subscribe':'Assinar','Not now':'Agora não',
+ 'Notice (R5 / R4)':'Aviso (R5 / R4)','Schedule · server time':'Horários · hora do servidor','Train time':'Trem','Exercise':'Exercício','Capitol / Territory':'Capitólio / Território','from → to':'de → até',
+ 'Zombie Invasion':'Invasão Zumbi','Members synced':'Membros sincronizados','23 / 100 devices':'23 / 100 aparelhos','Publish to members':'Publicar para os membros','PUBLISHED':'PUBLICADO','Widgets updated on 23 devices':'Widgets atualizados em 23 aparelhos',
+ 'Combo of the day':'Combo do dia','Alerts':'Alertas','Sound alert':'Alerta sonoro','every':'a cada','golden':'dourada','Read more tips':'Mais dicas','Full guide (eBook)':'Guia completo (eBook)',
+ 'Top points':'Mais pontos','Season':'Temporada','Season-specific scoring items added to your widget.':'Itens de pontuação da temporada adicionados ao seu widget.','Subscribe to unlock season-specific scoring.':'Assine para liberar a pontuação por temporada.','best combos':'melhores combos',
+ 'Widget sizes':'Tamanhos de widget','SMALL':'PEQUENO','MEDIUM':'MÉDIO','LARGE':'GRANDE','Sponsor':'Patrocinador',
+ 'iOS: S 2×2 / M 4×2 / L 4×4 · Android: resizable grid. Text kept minimal for multi-language.':'iOS: P 2×2 / M 4×2 / G 4×4 · Android: grade redimensionável. Pouco texto para facilitar vários idiomas.',
+ 'Opening sponsor store…':'Abrindo a loja do patrocinador…','Back to home':'Voltar ao início','30% OFF · Gold Bars':'30% OFF · Barras de Ouro','First purchase · use code':'Primeira compra · use o cupom',
+ 'Tap to copy':'Toque para copiar','✓ Copied':'✓ Copiado','Go to store':'Ir para a loja','Close':'Fechar',
+ 'WELCOME, COMMANDER':'BEM-VINDO, COMANDANTE','Ads removed · Alliance unlocked':'Anúncios removidos · Aliança liberada','SUBSCRIBED':'ASSINATURA ATIVA','Ads removed':'Anúncios removidos','double up now':'pontue em dobro agora',
+ 'Alliance Exercise today 22:00 · Zombie Invasion 19:00 · Capitol defense 31/01 09:00–18:30':'Exercício da Aliança hoje 22:00 · Invasão Zumbi 19:00 · Defesa do Capitólio 31/01 09:00–18:30',
+ 'Demo':'Demo','Demo controls':'Controles da demo','Prototype for partner review. Not part of the app.':'Protótipo para validação com parceiros. Não faz parte do app.','Language':'Idioma','Screens':'Telas',
+ 'Home + widgets':'Início + widgets','Paywall':'Assinatura','Arms Race tips':'Dicas Arms Race','VS tips':'Dicas VS','State':'Estado','Subscriber':'Assinante','Force golden hour':'Forçar hora dourada',
+ 'Sponsor uses coupon':'Patrocinador com cupom','Simulate day':'Simular dia','Reset demo':'Reiniciar demo',
+ 'Tap “Demo” to switch screens, language and subscriber mode.':'Toque em “Demo” para trocar de tela, idioma e modo assinante.'
+};
+const DICT={pt:PT};
+const t=s=>(DICT[S.lang]||{})[s]??s;
+function setLang(l){S.lang=l;save();applyLang();render();const a=document.querySelector('.view.active');if(a&&a.id==='alliance')openAlliance();if(a&&a.id==='paywall')go('paywall')}
+function applyLang(){
+  document.documentElement.lang=S.lang==='pt'?'pt-BR':'en';
+  document.querySelectorAll('[data-t]').forEach(e=>{e.dataset.en??=e.textContent;e.textContent=t(e.dataset.en)});
+  document.getElementById('fabLang').textContent=S.lang==='pt'?'PT':'EN';
+  ['pt','en'].forEach(l=>document.getElementById('lang-'+l).classList.toggle('on',S.lang===l));
+  const sel=document.getElementById('selDay');sel.innerHTML=[['','Today'],...[1,2,3,4,5,6,0].map(d=>[d,DAYS[d]])].map(([v,n])=>`<option value="${v}">${t(n)}</option>`).join('');sel.value=S.dayOverride??'';
+}
+
+/* ======================= ART ======================= */
+/* '@name' = official Last War art in assets/g/ (sources: assets/SOURCES.md). No hand-drawn icons. */
+const JPG=['zombie','squad','heli','minigun','radar','avatar','tank','hammer','world','battle','appicon'];
+const src=f=>'assets/g/'+f+(JPG.includes(f)?'.jpg':'.png');
+function I(s){if(!String(s).startsWith('@'))return s;const f=s.slice(1);return `<img class="gi${JPG.includes(f)?' ph':''}" src="${src(f)}" alt="">`}
+/* item tiles use the game's rarity colours */
+const RAR={diamond:'p',valor:'p','hero-exp':'p','drone-comp':'p',shard:'o','ur-badge':'o',recruit:'o','skill-medal':'o','drone-parts':'o',survivor:'o','gold-bricks':'o','luxury-chest':'o',
+  speedup:'b','speedup-build':'b','speedup-research':'b','speedup-train':'b','speedup-heal':'b','battle-data':'b',shield:'b','resource-chest':'p',stamina:'g',radar:'b'};
+function T(s){const f=String(s).slice(1);const r=RAR[f]||(JPG.includes(f)?'x':'b');return `<span class="tile r-${r}">${I(s)}</span>`}
+const CLK=()=>I('@clock'), LOCK=()=>`<img class="gi lockgi" src="${src('vip')}" alt="">`;
+
+/* ======================= DATA (schedule is a placeholder — confirm with the real rotation) ======================= */
+const PHASES={
+  build:{n:'City Building',e:'@hq',items:[['@speedup-build','Build'],['@speedup','Speed-up'],['@survivor','Survivors']]},
+  units:{n:'Unit Progression',e:'@barracks',items:[['@speedup-train','Train'],['@speedup','Speed-up'],['@training-base','Promote']]},
+  tech:{n:'Tech Research',e:'@tech-center',items:[['@speedup-research','Tech'],['@speedup','Speed-up'],['@diamond','Diamonds']]},
+  drone:{n:'Drone Boost',e:'@drone-workshop',items:[['@drone-parts','Drone Parts'],['@battle-data','Battle Data'],['@stamina','Stamina']]},
+  hero:{n:'Hero Advancement',e:'@ur-badge',items:[['@hero-exp','Hero EXP'],['@recruit','Recruit'],['@skill-medal','Skill Medal']]},
+  allout:{n:'All-Out',e:'@valor',items:[['@valor','All'],['@speedup','Speed-up'],['@diamond','Diamonds']]}
+};
+const ORDER=['build','units','tech','drone','hero','allout'];
+function phasesFor(day){const k=day%6;return ORDER.slice(k).concat(ORDER.slice(0,k));}
+const VS={
+  1:{n:'Radar Training',e:'@radar',match:'drone',items:[['@radar','Radar'],['@drone-parts','Drone Parts'],['@stamina','Stamina'],['@drone-comp','Drone Comp.'],['@diamond','Diamond'],['@battle-data','Battle Data']]},
+  2:{n:'Base Expansion',e:'@hq',match:'build',items:[['@speedup-build','Build'],['@speedup','Speed-up'],['@survivor','Survivors'],['@valor','Valor Badge'],['@diamond','Diamond'],['@drone-comp','Drone Comp.']]},
+  3:{n:'Age of Science',e:'@tech-center',match:'tech',items:[['@speedup-research','Technology'],['@speedup','Speed-up'],['@valor','Valor Badge'],['@radar','Radar'],['@diamond','Diamond'],['@drone-comp','Drone Comp.']]},
+  4:{n:'Train Heroes',e:'@ur-badge',match:'hero',items:[['@recruit','Recruit'],['@hero-exp','Hero EXP'],['@skill-medal','Skill Medal'],['@shard','Shards'],['@diamond','Diamond'],['@drone-comp','Drone Comp.']]},
+  5:{n:'Total Mobilization',e:'@training-base',match:'units',items:[['@speedup','Speed-ups'],['@speedup-train','Train'],['@speedup-research','Tech'],['@speedup-build','Build'],['@radar','Radar'],['@diamond','Diamond']]},
+  6:{n:'Enemy Buster',e:'@minigun',match:'allout',items:[['@zombie','Kills'],['@speedup-heal','Heal'],['@speedup-train','Train'],['@speedup','Speed-up'],['@shield','Defense'],['@diamond','Diamond']]},
+  0:{n:'Rest Day',e:'@luxury-chest',match:null,items:[['@luxury-chest','Claim'],['@resource-chest','Chests'],['@gold-bricks','Shop']]}
+};
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DEF_NOTICE='Alliance Exercise today 22:00 · Zombie Invasion 19:00 · Capitol defense 31/01 09:00–18:30';
+
+/* ======================= STATE ======================= */
+const urlLang=new URLSearchParams(location.search).get('lang');
+const S=Object.assign({sub:false,forceGold:false,coupon:true,dayOverride:null,plan:'alliance',
+  lang:(navigator.language||'').toLowerCase().startsWith('pt')?'pt':'en',
+  notice:null,train:'22:00',exercise:'22:00',capDate:'31/01',capFrom:'09:00',capTo:'18:30',zombieDay:'Today',zombie:'19:00',
+  alertOn:true,alertEvery:2,season:'S2',vsDayView:null},JSON.parse(localStorage.getItem('lwc')||'{}'));
+if(urlLang==='pt'||urlLang==='en')S.lang=urlLang;
+function save(){localStorage.setItem('lwc',JSON.stringify(S))}
+const notice=()=>S.notice??t(DEF_NOTICE);
+
+/* server time = UTC-2 */
+function serverNow(){const d=new Date();return new Date(d.getTime()+d.getTimezoneOffset()*6e4-2*36e5)}
+function today(){return S.dayOverride??serverNow().getDay()}
+function pad(n){return String(n).padStart(2,'0')}
+function slot(){return Math.floor(serverNow().getHours()/4)}
+function current(){const d=today(),p=phasesFor(d)[slot()];return {d,p,ph:PHASES[p],vs:VS[d],gold:S.forceGold||VS[d].match===p}}
+function countdown(){const n=serverNow();const end=(slot()+1)*4*3600;const s=end-(n.getHours()*3600+n.getMinutes()*60+n.getSeconds());return `${pad(Math.floor(s/3600))}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`}
+const timer=()=>`<span class="timer gf">${CLK()}<span data-cd>${countdown()}</span></span>`;
+const win=()=>{const s=slot();return `${pad(s*4)}:00–${pad((s*4+4)%24)}:00`};
+
+/* ======================= WIDGETS ======================= */
+function wAlliance(){
+  if(!S.sub) return `<div class="w ad" onclick="go('paywall')"><span class="tag">${t('Ad')}</span><span class="x">${t('✕ Remove')}</span>
+     <div class="brand">${t('Your Ad Here')}</div><small>${t('AdSense banner · tap ✕ to unlock alliance widget')}</small></div>`;
+  return `<div class="w alli" onclick="openAlliance()"><div class="ribbon gf ol">${t('Alliance')}</div><div class="alli-b">${I('@megaphone')}<div><b>R5:</b> ${esc(notice())}</div></div></div>`;
+}
+function wTrain(){const L=!S.sub;return `<div class="w trainw ${L?'locked':''}" onclick="${L?"go('paywall')":"openAlliance()"}">
+  <div class="track"></div><img class="trainimg" src="${src('train-side')}" alt="">
+  <div class="tpill gf">${I('@train-icon')}${L?LOCK():S.train}</div></div>`}
+function wMinis(){const L=!S.sub,c=L?"go('paywall')":"openAlliance()",v=x=>L?LOCK():x;
+  return `<div class="minis">
+   <div class="w mini ${L?'locked':''}" onclick="${c}">${T('@drill-ground')}<div><div class="l">${t('TODAY')}</div><div class="v gf">${v(S.exercise)}</div></div></div>
+   <div class="w mini ${L?'locked':''}" onclick="${c}">${T('@capitol')}<div><div class="v gf">${v(S.capDate)}</div><div class="s">${L?'':S.capFrom+'–'+S.capTo}</div></div></div>
+   <div class="w mini ${L?'locked':''}" onclick="${c}">${T('@zombie')}<div><div class="l">${L?'':t(S.zombieDay).toUpperCase()}</div><div class="v gf">${v(S.zombie)}</div></div></div>
+  </div>`}
+function wArms(){const c=current();
+  return `<div class="w ev ev-orange" onclick="go('arms')">
+   <div class="ev-h"><span class="ev-t gf ol">${I('@arms-badge')}Arms Race</span>${timer()}</div>
+   <div class="ev-b arms-b">
+     <div class="phase">${T(c.ph.e)}<div class="ph-n gf">${t(c.ph.n)}</div><div class="ph-t">${win()}</div></div>
+     <div class="items">${c.ph.items.map(i=>`<div class="it">${T(i[0])}<span class="gf">${t(i[1])}</span></div>`).join('')}</div>
+   </div></div>`}
+function wVS(){const c=current();
+  return `<div class="w ev ev-blue" onclick="go('vs')">
+   <div class="ev-h"><span class="ev-t gf ol">VS Duel</span><span class="timer gf">${I('@calendar')}${t(DAYS[c.d]).toUpperCase()}</span></div>
+   <div class="ev-b vs-b">
+     <div class="vsside"><img class="vsimg" src="${src('vs-badge')}" alt="VS"><div class="vs-n gf">${t(c.vs.n)}</div></div>
+     <div class="grid6">${c.vs.items.map(i=>`<div class="g6">${T(i[0])}<div>${t(i[1])}</div></div>`).join('')}</div>
+   </div></div>`}
+function wSponsor(){return `<div class="w sponsor" onclick="openSponsor()">
+   <div><div class="k">${t('OFFER')}${S.coupon?t(' — CODE: ')+'THIAGO':''}</div><div class="p gf ol">30% OFF</div><div class="s">${I('@gold-bricks')}${I('@diamond')} ${t('Top-up')}</div></div><img class="vault" src="${src('vault')}" alt=""></div>`}
+
+function renderHome(){const c=current();
+  const el=document.getElementById('home');
+  el.className='view'+(el.classList.contains('active')?' active':'')+(c.gold?' golden':'');
+  el.innerHTML=`${wAlliance()}${wTrain()}${wMinis()}
+   <div class="gbanner gf">${I('@arms-badge')} ${t('GOLDEN HOUR ×2')} ${I('@vs-badge')}</div>
+   ${wArms()}${wVS()}${wSponsor()}
+   <div class="dots"><i></i><i></i><i></i></div>
+   <div class="dock"><div class="dapp" style="background:#ffffff2a"></div><div class="dapp" style="background:#ffffff2a"></div><div class="dapp" style="background:url(assets/g/appicon.jpg) center/cover" onclick="go('arms')"></div><div class="dapp" style="background:#ffffff2a"></div></div>`;
+}
+
+/* ======================= SCREENS ======================= */
+function topBar(tt,icon){return `<div class="top"><button class="back" onclick="go('home')">‹</button><h2 class="gf ol">${icon?I(icon):''}${tt}</h2></div>`}
+
+function allianceForm(disabled){const d=disabled?'disabled':'';return `${topBar(t('Alliance'),'@alliance-center')}<div class="pad">
+  <div class="card"><h3>${I('@megaphone')} ${t('Notice (R5 / R4)')}</h3><textarea id="fNotice" ${d}>${esc(notice())}</textarea></div>
+  <div class="card"><h3>${CLK()} ${t('Schedule · server time')}</h3>
+   <div class="row">${T('@train-icon')}<span class="lbl">${t('Train time')}</span><input type="time" id="fTrain" value="${S.train}" ${d}></div>
+   <div class="row">${T('@drill-ground')}<span class="lbl">${t('Exercise')}</span><input type="time" id="fEx" value="${S.exercise}" ${d}></div>
+   <div class="row">${T('@capitol')}<span class="lbl">${t('Capitol / Territory')}</span><input id="fCapD" value="${S.capDate}" style="width:66px" ${d}></div>
+   <div class="row"><span style="width:38px"></span><span class="lbl" style="color:var(--brown2);font-size:13px">${t('from → to')}</span><input type="time" id="fCapF" value="${S.capFrom}" ${d}><input type="time" id="fCapT" value="${S.capTo}" ${d}></div>
+   <div class="row">${T('@zombie')}<span class="lbl">${t('Zombie Invasion')}</span><select id="fZd" ${d}>${['Today','Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<option value="${x}" ${x===S.zombieDay?'selected':''}>${t(x)}</option>`).join('')}</select><input type="time" id="fZ" value="${S.zombie}" ${d}></div>
+  </div>
+  <div class="card"><h3>${I('@alliance-points')} ${t('Members synced')}</h3><div class="row"><span class="lbl">${t('23 / 100 devices')}</span><span style="color:var(--brown2);font-size:12px;font-weight:800">[ABC] ${t('Alliance')}</span></div></div>
+  <button class="btn green" onclick="saveAlliance()" ${d}>${I('@megaphone')} ${t('Publish to members')}</button></div>`}
+function openAlliance(){if(!S.sub)return go('paywall');document.getElementById('alliance').innerHTML=allianceForm(false);go('alliance')}
+function saveAlliance(){const v=id=>document.getElementById(id).value;
+  const n=v('fNotice');
+  Object.assign(S,{notice:n===t(DEF_NOTICE)?null:n,train:v('fTrain'),exercise:v('fEx'),capDate:v('fCapD'),capFrom:v('fCapF'),capTo:v('fCapT'),zombieDay:v('fZd'),zombie:v('fZ')});
+  save();render();go('home');toast('@megaphone',t('PUBLISHED'),t('Widgets updated on 23 devices'))}
+
+function renderArms(){const c=current(),ps=phasesFor(c.d),s=slot();
+  document.getElementById('arms').innerHTML=`${topBar('Arms Race','@arms-badge')}<div class="pad">
+   <div class="hero ev ev-orange"><div class="ev-h"><span class="ev-t gf ol">${c.gold?I('@arms-badge')+' '+t('Golden Hour'):t('Now')}</span>${timer()}</div>
+     <div class="ev-b">${T(c.ph.e)}<div class="t">${t(c.ph.n)}</div><div class="ph-t">${win()}</div></div></div>
+   <div class="video" onclick="window.open('https://www.youtube.com/','_blank')"><div class="play">▶</div><div class="cap">${t('Combo of the day')} · ${t(DAYS[c.d])} — Arms Race × VS</div></div>
+   <div class="card sched"><h3>${I('@calendar')} ${t('Today')} · ${t(DAYS[c.d])}</h3>
+    ${ps.map((p,i)=>`<div class="row ${i===s?'now':''} ${VS[c.d].match===p?'match':''}">${T(PHASES[p].e)}<span class="lbl">${t(PHASES[p].n)}</span><span class="gf">${pad(i*4)}:00</span></div>`).join('')}</div>
+   <div class="card"><h3>${CLK()} ${t('Alerts')}</h3>
+    <div class="row"><span class="lbl">${t('Sound alert')}</span><div class="switch ${S.alertOn?'on':''}" onclick="S.alertOn=!S.alertOn;save();renderArms()"></div></div>
+    <div class="chips" style="margin-top:8px">${[1,2,4].map(h=>`<button class="chip ${S.alertEvery===h?'on':''}" onclick="S.alertEvery=${h};save();renderArms()">${t('every')} ${h}h</button>`).join('')}<button class="chip on">${I('@arms-badge')} ${t('golden')}</button></div></div>
+   <button class="btn blue" onclick="window.open('https://example.com','_blank')">${t('Read more tips')}</button>
+   <button class="btn gold" onclick="window.open('https://example.com','_blank')">${t('Full guide (eBook)')}</button></div>`}
+
+function renderVS(){const c=current(),v=S.vsDayView??c.d,vs=VS[v];
+  document.getElementById('vs').innerHTML=`${topBar('VS Duel','@vs-badge')}<div class="pad">
+   <div class="days">${[1,2,3,4,5,6,0].map(d=>`<button class="day ${d===v?'on':''} ${d===c.d?'today':''}" onclick="S.vsDayView=${d};renderVS()">${t(DAYS[d])}</button>`).join('')}</div>
+   <div class="hero ev ev-blue"><div class="ev-h"><span class="ev-t gf ol">${t(DAYS[v])}</span></div><div class="ev-b">${T(vs.e)}<div class="t">${t(vs.n)}</div></div></div>
+   <div class="card"><h3>${t('Top points')}</h3>${vs.items.map(i=>`<div class="row">${T(i[0])}<span class="lbl">${t(i[1])}</span></div>`).join('')}</div>
+   <div class="card"><h3>${I('@calendar')} ${t('Season')} ${S.sub?'':LOCK()}</h3><div class="chips">${['S1','S2','S3','S4'].map(x=>`<button class="chip ${S.sub?(S.season===x?'on':''):'off'}" onclick="${S.sub?`S.season='${x}';save();renderVS()`:"go('paywall')"}">${x}</button>`).join('')}</div>
+    <div style="color:var(--brown2);font-size:12px;font-weight:700;margin-top:8px">${t(S.sub?'Season-specific scoring items added to your widget.':'Subscribe to unlock season-specific scoring.')}</div></div>
+   <div class="video" onclick="window.open('https://www.youtube.com/','_blank')"><div class="play">▶</div><div class="cap">${t(DAYS[v])} · ${t(vs.n)} — ${t('best combos')}</div></div>
+   <button class="btn blue" onclick="window.open('https://example.com','_blank')">${t('Read more tips')}</button></div>`}
+
+function renderGallery(){const c=current();document.getElementById('gallery').innerHTML=`${topBar(t('Widget sizes'))}<div class="pad">
+   <h4>${t('SMALL')} · 2×2 — Arms Race</h4><div class="wrap wsmall"><div class="w sw ev-orange" onclick="go('arms')"><div class="ev-h" style="justify-content:center"><span class="ev-t gf ol" style="font-size:15px">${I('@arms-badge')}${win()}</span></div><div class="ev-b">${T(c.ph.e)}<div style="margin-top:6px">${timer()}</div></div></div></div>
+   <h4>${t('SMALL')} · 2×2 — ${t('Train time')}</h4><div class="wrap wsmall"><div class="w sw" onclick="openAlliance()"><div class="ev-b"><img src="${src('train-side')}" style="width:100%" alt=""><div class="gf" style="font-size:28px;display:flex;align-items:center;justify-content:center;gap:4px">${I('@train-icon')}${S.sub?S.train:LOCK()}</div></div></div></div>
+   <h4>${t('MEDIUM')} · 4×2 — Arms Race</h4><div class="wrap">${wArms()}</div>
+   <h4>${t('MEDIUM')} · 4×2 — ${t('Alliance')}</h4><div class="wrap">${wAlliance()}${wTrain()}${wMinis()}</div>
+   <h4>${t('MEDIUM')} · 4×2 — ${t('Sponsor')}</h4><div class="wrap">${wSponsor()}</div>
+   <h4>${t('LARGE')} · 4×4 — VS</h4><div class="wrap">${wVS()}</div>
+   <div style="color:var(--brown2);font-size:12px;font-weight:700;margin:14px 4px">${t('iOS: S 2×2 / M 4×2 / L 4×4 · Android: resizable grid. Text kept minimal for multi-language.')}</div></div>`}
+
+/* ======================= ACTIONS ======================= */
+function go(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  if(id==='paywall')document.getElementById('paywallBg').innerHTML=allianceForm(true);
+  if(id==='arms')renderArms(); if(id==='vs')renderVS(); if(id==='gallery')renderGallery();
+  const el=document.getElementById(id);el.classList.add('active');el.scrollTop=0;
+  document.querySelector('.panel').classList.remove('on');
+}
+function togglePanel(){document.querySelector('.panel').classList.toggle('on');document.getElementById('hint')?.remove();localStorage.setItem('lwcHint','1')}
+function pickPlan(el){document.querySelectorAll('.plan').forEach(p=>p.classList.remove('on'));el.classList.add('on');S.plan=el.dataset.plan}
+function subscribe(){S.sub=true;save();sync();render();if(S.plan==='alliance'){openAlliance();toast('@vip',t('WELCOME, COMMANDER'),t('Ads removed · Alliance unlocked'))}else{go('home');toast('@vip',t('SUBSCRIBED'),t('Ads removed'))}}
+function openSponsor(){if(S.coupon){const c=document.getElementById('copied');c.textContent=t('Tap to copy');document.getElementById('couponModal').classList.add('on')}else redirect()}
+function closeModal(){document.getElementById('couponModal').classList.remove('on')}
+function copyCode(){navigator.clipboard?.writeText('THIAGO');document.getElementById('copied').textContent=t('✓ Copied')}
+function redirect(){closeModal();go('redirect')}
+function toggle(k){S[k]=!S[k];save();sync();render();if(k==='forceGold'&&S.forceGold)goldAlert()}
+function sync(){['sub:swSub','forceGold:swGold','coupon:swCoupon'].forEach(x=>{const[k,id]=x.split(':');document.getElementById(id).classList.toggle('on',!!S[k])});document.getElementById('selDay').value=S.dayOverride??''}
+let tt;function toast(ic,title,sub){const el=document.getElementById('toast');el.querySelector('.ic').innerHTML=I(ic);document.getElementById('toastT').textContent=title;document.getElementById('toastSub').textContent=sub;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3200)}
+function goldAlert(){const c=current();toast('@arms-badge',t('GOLDEN HOUR'),`${t(c.ph.n)} × ${t(c.vs.n)} — ${t('double up now')}`)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){renderHome();const a=document.querySelector('.view.active');if(a&&a.id==='arms')renderArms();if(a&&a.id==='vs')renderVS();if(a&&a.id==='gallery')renderGallery()}
+
+let lastSlot=slot();
+setInterval(()=>{const d=new Date();document.getElementById('clock').textContent=d.getHours()+':'+pad(d.getMinutes());
+  document.querySelectorAll('[data-cd]').forEach(e=>e.textContent=countdown());
+  if(slot()!==lastSlot){lastSlot=slot();render();if(current().gold)goldAlert()}},1000);
+
+if(localStorage.getItem('lwcHint'))document.getElementById('hint')?.remove();
+applyLang();sync();render();
+if(current().gold)setTimeout(goldAlert,800);
+</script>
+</body>
+</html>
