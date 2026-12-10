@@ -118,14 +118,45 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .sponsor .s .gi{width:22px;height:22px}
 .vault{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 0 12px #ffc42e88)}
 
-/* golden hour */
-.gbanner{display:none;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#fff2a8,#ffc21a 55%,#e48a00);color:#4a2600;border-radius:10px;padding:4px 8px;margin-bottom:10px;font-size:16px;border:2px solid #fff6;box-shadow:0 0 16px #ffc42eaa,0 3px 0 #0005}
-.gbanner .gi{width:26px;height:26px}
-.golden .gbanner{display:flex;animation:pulse 1.2s infinite}
-.golden .ev{border-color:#ffd23f;box-shadow:0 0 18px #ffc42ecc,0 4px 0 #0005}
+/* golden hour — loud on purpose: rays, ×2 stamp, animated gold frame, light sweep, sparkles */
+@property --ga{syntax:'<angle>';inherits:false;initial-value:0deg}
+.gbanner{display:none;position:relative;overflow:hidden;border-radius:14px;margin:2px 0 12px;border:3px solid #fff3b0;
+  background:radial-gradient(circle at 50% 120%,#fff6c2 0,#ffcc2e 45%,#e07800 100%);box-shadow:0 0 0 2px #a85a00,0 0 26px #ffc42e,0 4px 0 #0006}
+.gbanner .rays{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;
+  background:repeating-conic-gradient(#ffffff55 0 9deg,transparent 9deg 22deg);animation:spin 9s linear infinite;opacity:.8}
+.gb-in{position:relative;display:flex;align-items:center;gap:8px;padding:8px 10px}
+.gb-in>.gi{width:44px;height:44px;filter:drop-shadow(0 3px 2px #0006);animation:bob 1.4s ease-in-out infinite}
+.gb-t{font-size:24px;color:#fff;line-height:1;letter-spacing:.02em}
+.gb-s{font-size:12px;font-weight:800;color:#5a2a00;margin-top:3px;font-variant-numeric:tabular-nums}
+.x2{margin-left:auto;font-size:30px;color:#fff;background:radial-gradient(circle at 40% 30%,#ff7a5c,#d0160c);border:3px solid #fff;border-radius:50%;
+  width:58px;height:58px;display:grid;place-items:center;transform:rotate(-12deg);box-shadow:0 3px 0 #0005;animation:stamp 1.1s ease-in-out infinite}
+.golden .gbanner{display:block}
+.gbanner::after,.golden .ev::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,#ffffffb0 48%,#fff 50%,#ffffffb0 52%,transparent 65%);transform:translateX(-120%);animation:sweep 2.6s ease-in-out infinite}
+.golden .ev::after{animation-delay:.5s;mix-blend-mode:soft-light}
+.golden .ev{border:3px solid transparent;
+  background:linear-gradient(var(--cream),var(--cream)) padding-box,conic-gradient(from var(--ga),#fff6c2,#ffb300,#e06a00,#ffe066,#fff,#ffb300,#fff6c2) border-box;
+  animation:ga 2.4s linear infinite,glow 1.4s ease-in-out infinite}
 .golden .ev-h{background:linear-gradient(#fff2a8,#ffc21a 50%,#e48a00)!important;color:#4a2600}
-.golden .ev-h .ev-t{text-shadow:none}
+.golden .ev-h .ev-t{text-shadow:0 1px 0 #fff8;color:#4a2600}
+.golden .phase .tile,.golden .hero .tile{animation:glow 1.4s ease-in-out infinite;border-color:#fff3b0}
+.golden .it{position:relative;border-color:#ffc21a;background:#fffbea}
+.golden .it::after{content:"×2";position:absolute;right:-6px;top:-7px;font-family:var(--font);font-size:12px;color:#fff;background:#d0160c;border:2px solid #fff;border-radius:9px;padding:0 5px;transform:rotate(8deg)}
+.golden .g6 .tile{box-shadow:0 0 0 2px #ffd23f,0 0 10px #ffc42e}
+#home.golden{background:linear-gradient(#3b2a06b8,#1a1203e6),url(assets/g/world.jpg) center 80%/cover}
+.sparks{position:absolute;inset:0;pointer-events:none;z-index:30;display:none;overflow:hidden}
+.screen.gold .sparks{display:block}
+.sparks i{position:absolute;bottom:-20px;width:var(--s);height:var(--s);background:radial-gradient(circle,#fff 0,#ffe27a 40%,transparent 70%);
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:rise var(--d) linear infinite;animation-delay:var(--dl);opacity:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ga{to{--ga:360deg}}
+@keyframes glow{50%{box-shadow:0 0 22px #ffc42e,0 0 6px #fff,0 4px 0 #0005}}
+@keyframes sweep{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+@keyframes stamp{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(-6deg) scale(1.14)}}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-4deg)}}
+@keyframes rise{0%{transform:translateY(0) scale(.4) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(-110vh) scale(1.1) rotate(180deg);opacity:0}}
 @keyframes pulse{50%{filter:brightness(1.18)}}
+@media (prefers-reduced-motion:reduce){.gbanner .rays,.gbanner::after,.golden .ev::after,.sparks{animation:none!important;display:none}.golden .ev,.x2,.gb-in>.gi{animation:none}}
 
 /* ---------- app screens: game-style pages ---------- */
 .view.app{background:var(--paper);color:var(--brown);padding:0 0 24px}
@@ -249,6 +280,7 @@ textarea{width:100%;min-height:78px;resize:vertical}
  <div class="screen" id="screen">
   <div class="notch"></div>
   <div class="status"><span id="clock">9:41</span><span>5G&nbsp; 100%</span></div>
+  <div class="sparks" aria-hidden="true"><i style="left:6%;--s:10px;--d:5.5s;--dl:0s"></i><i style="left:18%;--s:14px;--d:6.5s;--dl:1.2s"></i><i style="left:29%;--s:8px;--d:5s;--dl:2.6s"></i><i style="left:41%;--s:12px;--d:7s;--dl:0.6s"></i><i style="left:52%;--s:16px;--d:6s;--dl:3.1s"></i><i style="left:63%;--s:9px;--d:5.4s;--dl:1.8s"></i><i style="left:74%;--s:13px;--d:6.8s;--dl:0.3s"></i><i style="left:85%;--s:10px;--d:5.8s;--dl:2.2s"></i><i style="left:93%;--s:15px;--d:7.2s;--dl:1s"></i><i style="left:12%;--s:7px;--d:4.8s;--dl:3.6s"></i><i style="left:36%;--s:9px;--d:6.2s;--dl:4.2s"></i><i style="left:68%;--s:8px;--d:5.2s;--dl:4.6s"></i><i style="left:88%;--s:11px;--d:6.4s;--dl:3.9s"></i><i style="left:47%;--s:7px;--d:5s;--dl:5s"></i></div>
   <div class="toast" id="toast"><span class="ic"></span><div><div id="toastT">GOLDEN HOUR</div><div style="font-size:12px;font-weight:700" id="toastSub"></div></div></div>
 
   <section class="view active" id="home"></section>
@@ -344,7 +376,7 @@ const PT={
  'Drone Parts':'Peças de Drone','Battle Data':'Dados de Batalha','Stamina':'Energia','Hero EXP':'EXP de Herói','Recruit':'Recrutar','Skill Medal':'Medalha de Habilidade','All':'Tudo',
  'Radar':'Radar','Drone Comp.':'Comp. de Drone','Valor Badge':'Medalha de Valor','Technology':'Tecnologia','Shards':'Fragmentos','Kills':'Abates','Heal':'Cura','Defense':'Defesa','Claim':'Resgatar','Chests':'Baús','Shop':'Loja',
  'Radar Training':'Treino de Radar','Base Expansion':'Expansão da Base','Age of Science':'Era da Ciência','Train Heroes':'Treinar Heróis','Total Mobilization':'Mobilização Total','Enemy Buster':'Caça-Inimigos','Rest Day':'Dia de Descanso',
- 'OFFER':'OFERTA',' — CODE: ':' — CUPOM: ','Top-up':'Recarga','GOLDEN HOUR ×2':'HORA DOURADA ×2','GOLDEN HOUR':'HORA DOURADA','Golden Hour':'Hora Dourada',
+ 'OFFER':'OFERTA',' — CODE: ':' — CUPOM: ','Top-up':'Recarga','GOLDEN HOUR ×2':'HORA DOURADA ×2','GOLDEN HOUR':'HORA DOURADA','ends in':'termina em','Golden Hour':'Hora Dourada',
  'Alliance Pass':'Passe da Aliança','No ads · Synced alliance widgets':'Sem anúncios · Widgets da aliança sincronizados',"R5/R4 notices on every member's home screen":'Avisos do R5/R4 na tela inicial de todos os membros',
  'Train · Exercise · Capitol · Zombies':'Trem · Exercício · Capitólio · Zumbis','Season-aware VS tips':'Dicas de VS por temporada','R5 pays · up to 100 members':'R5 paga · até 100 membros','Solo':'Individual',
  'No ads · season tips':'Sem anúncios · dicas da temporada','/mo':'/mês','Subscribe':'Assinar','Not now':'Agora não',
@@ -464,7 +496,7 @@ function renderHome(){const c=current();
   const el=document.getElementById('home');
   el.className='view'+(el.classList.contains('active')?' active':'')+(c.gold?' golden':'');
   el.innerHTML=`${wAlliance()}${wTrain()}${wMinis()}
-   <div class="gbanner gf">${I('@arms-badge')} ${t('GOLDEN HOUR ×2')} ${I('@vs-badge')}</div>
+   <div class="gbanner"><div class="rays"></div><div class="gb-in">${I('@arms-badge')}<div><div class="gb-t gf ol">${t('GOLDEN HOUR')}</div><div class="gb-s">${t(c.ph.n)} × ${t(c.vs.n)} · ${t('ends in')} <span data-cd>${countdown()}</span></div></div><div class="x2 gf ol">×2</div></div></div>
    ${wArms()}${wVS()}${wSponsor()}
    <div class="dots"><i></i><i></i><i></i></div>
    <div class="dock"><div class="dapp" style="background:#ffffff2a"></div><div class="dapp" style="background:#ffffff2a"></div><div class="dapp" style="background:url(assets/g/appicon.jpg) center/cover" onclick="go('arms')"></div><div class="dapp" style="background:#ffffff2a"></div></div>`;
@@ -491,6 +523,7 @@ function saveAlliance(){const v=id=>document.getElementById(id).value;
   save();render();go('home');toast('@megaphone',t('PUBLISHED'),t('Widgets updated on 23 devices'))}
 
 function renderArms(){const c=current(),ps=phasesFor(c.d),s=slot();
+  document.getElementById('arms').classList.toggle('golden',c.gold);
   document.getElementById('arms').innerHTML=`${topBar('Arms Race','@arms-badge')}<div class="pad">
    <div class="hero ev ev-orange"><div class="ev-h"><span class="ev-t gf ol">${c.gold?I('@arms-badge')+' '+t('Golden Hour'):t('Now')}</span>${timer()}</div>
      <div class="ev-b">${T(c.ph.e)}<div class="t">${t(c.ph.n)}</div><div class="ph-t">${win()}</div></div></div>
@@ -527,7 +560,7 @@ function go(id){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   if(id==='paywall')document.getElementById('paywallBg').innerHTML=allianceForm(true);
   if(id==='arms')renderArms(); if(id==='vs')renderVS(); if(id==='gallery')renderGallery();
-  const el=document.getElementById(id);el.classList.add('active');el.scrollTop=0;
+  const el=document.getElementById(id);el.classList.add('active');el.scrollTop=0;goldFx();
   document.querySelector('.panel').classList.remove('on');
 }
 function togglePanel(){document.querySelector('.panel').classList.toggle('on');document.getElementById('hint')?.remove();localStorage.setItem('lwcHint','1')}
@@ -540,9 +573,12 @@ function redirect(){closeModal();go('redirect')}
 function toggle(k){S[k]=!S[k];save();sync();render();if(k==='forceGold'&&S.forceGold)goldAlert()}
 function sync(){['sub:swSub','forceGold:swGold','coupon:swCoupon'].forEach(x=>{const[k,id]=x.split(':');document.getElementById(id).classList.toggle('on',!!S[k])});document.getElementById('selDay').value=S.dayOverride??''}
 let tt;function toast(ic,title,sub){const el=document.getElementById('toast');el.querySelector('.ic').innerHTML=I(ic);document.getElementById('toastT').textContent=title;document.getElementById('toastSub').textContent=sub;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3200)}
-function goldAlert(){const c=current();toast('@arms-badge',t('GOLDEN HOUR'),`${t(c.ph.n)} × ${t(c.vs.n)} — ${t('double up now')}`)}
+function chime(){if(!S.alertOn)return;try{const A=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());const n=A.currentTime;
+  [[988,0],[1319,.12],[1760,.24]].forEach(([f,d])=>{const o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,n+d);g.gain.linearRampToValueAtTime(.18,n+d+.02);g.gain.exponentialRampToValueAtTime(.001,n+d+.9);o.connect(g).connect(A.destination);o.start(n+d);o.stop(n+d+1)})}catch(e){}}
+function goldAlert(){chime();const c=current();toast('@arms-badge',t('GOLDEN HOUR'),`${t(c.ph.n)} × ${t(c.vs.n)} — ${t('double up now')}`)}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function render(){renderHome();const a=document.querySelector('.view.active');if(a&&a.id==='arms')renderArms();if(a&&a.id==='vs')renderVS();if(a&&a.id==='gallery')renderGallery()}
+function goldFx(){const a=document.querySelector('.view.active');document.getElementById('screen').classList.toggle('gold',!!a&&['home','arms'].includes(a.id)&&current().gold)}
+function render(){renderHome();goldFx();const a=document.querySelector('.view.active');if(a&&a.id==='arms')renderArms();if(a&&a.id==='vs')renderVS();if(a&&a.id==='gallery')renderGallery()}
 
 let lastSlot=slot();
 setInterval(()=>{const d=new Date();document.getElementById('clock').textContent=d.getHours()+':'+pad(d.getMinutes());
