@@ -158,6 +158,26 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes pulse{50%{filter:brightness(1.18)}}
 @media (prefers-reduced-motion:reduce){.gbanner .rays,.gbanner::after,.golden .ev::after,.sparks{animation:none!important;display:none}.golden .ev,.x2,.gb-in>.gi{animation:none}}
 
+/* compact (free) cards */
+.cmp{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.cmp>.tile{width:46px;height:46px}
+.cmp .vsimg{width:46px;height:46px}
+.cmp-t{min-width:0;font-size:15px;line-height:1.1}.cmp-t .ph-t{font-size:12px;margin-top:2px}
+.cmp .icons{margin-left:auto;display:flex;gap:4px;flex:none}.cmp .icons .tile{width:32px;height:32px;border-radius:7px}
+/* unified golden card */
+.ev-gold .gbanner{display:block;margin:0;border:0;border-radius:0;box-shadow:none}
+.ev-gold .ev-b{padding:10px}
+.combo{display:flex;align-items:center;justify-content:center;gap:8px}
+.combo .tile{width:66px;height:66px;border-radius:13px;animation:glow 1.4s ease-in-out infinite;border-color:#fff3b0}
+.combo .vsimg{width:74px;height:74px}
+.plus{font-size:30px;color:#e07a00}
+.gold-n{text-align:center;font-size:18px;margin:4px 0 8px;color:var(--brown)}
+.gitems{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gitems .it{flex-direction:column;justify-content:center;text-align:center;padding:6px 4px;gap:3px;font-size:12px;line-height:1.05}
+.also{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:10px;font-family:var(--font);font-size:13px;color:var(--brown2)}
+.also .tile{width:30px;height:30px;border-radius:7px;border-width:1px}
+.ev-gold.compact .combo .tile{width:50px;height:50px}.ev-gold.compact .combo .vsimg{width:56px;height:56px}
+
 /* ---------- app screens: game-style pages ---------- */
 .view.app{background:var(--paper);color:var(--brown);padding:0 0 24px}
 .top{display:flex;align-items:center;gap:10px;background:linear-gradient(#2d3b53,#1e2a3d);padding:54px 12px 10px;margin-bottom:12px;border-bottom:3px solid #0005;position:sticky;top:0;z-index:5}
@@ -489,15 +509,31 @@ function wVS(){const c=current();
      <div class="vsside"><img class="vsimg" src="${src('vs-badge')}" alt="VS"><div class="vs-n gf">${t(c.vs.n)}</div></div>
      <div class="grid6">${c.vs.items.map(i=>`<div class="g6">${T(i[0])}<div>${t(i[1])}</div></div>`).join('')}</div>
    </div></div>`}
+/* free users get compact cards; during golden hour Arms Race + VS merge into one card */
+function wEvents(){const c=current();if(c.gold)return wGold(!S.sub);return S.sub?wArms()+wVS():wArmsMini()+wVSMini()}
+function wArmsMini(){const c=current();return `<div class="w ev ev-orange" onclick="go('arms')">
+   <div class="ev-h"><span class="ev-t gf ol">${I('@arms-badge')}Arms Race</span>${timer()}</div>
+   <div class="ev-b cmp">${T(c.ph.e)}<div class="cmp-t"><div class="gf">${t(c.ph.n)}</div><div class="ph-t">${win()}</div></div><div class="icons">${c.ph.items.map(i=>T(i[0])).join('')}</div></div></div>`}
+function wVSMini(){const c=current();return `<div class="w ev ev-blue" onclick="go('vs')">
+   <div class="ev-h"><span class="ev-t gf ol">VS Duel</span><span class="timer gf">${I('@calendar')}${t(DAYS[c.d]).toUpperCase()}</span></div>
+   <div class="ev-b cmp"><img class="vsimg" src="${src('vs-badge')}" alt="VS"><div class="cmp-t"><div class="gf">${t(c.vs.n)}</div></div><div class="icons">${c.vs.items.slice(0,3).map(i=>T(i[0])).join('')}</div></div></div>`}
+function wGold(compact){const c=current(),own=new Set(c.ph.items.map(i=>i[0])),extra=c.vs.items.filter(i=>!own.has(i[0]));
+  return `<div class="w ev ev-gold ${compact?'compact':''}" onclick="go('arms')">
+   <div class="gbanner"><div class="rays"></div><div class="gb-in">${I('@arms-badge')}<div><div class="gb-t gf ol">${t('GOLDEN HOUR')}</div><div class="gb-s">Arms Race + VS · ${t('ends in')} <span data-cd>${countdown()}</span></div></div><div class="x2 gf ol">×2</div></div></div>
+   <div class="ev-b">
+     <div class="combo">${T(c.ph.e)}<span class="plus gf">+</span><img class="vsimg" src="${src('vs-badge')}" alt="VS"></div>
+     <div class="gold-n gf">${t(c.ph.n)} × ${t(c.vs.n)}</div>
+     <div class="gitems">${c.ph.items.map(i=>`<div class="it">${T(i[0])}<span class="gf">${t(i[1])}</span></div>`).join('')}</div>
+     ${!compact&&extra.length?`<div class="also">+ VS ${extra.map(i=>T(i[0])).join('')}</div>`:''}
+   </div></div>`}
 function wSponsor(){return `<div class="w sponsor" onclick="openSponsor()">
    <div><div class="k">${t('OFFER')}${S.coupon?t(' — CODE: ')+'THIAGO':''}</div><div class="p gf ol">30% OFF</div><div class="s">${I('@gold-bricks')}${I('@diamond')} ${t('Top-up')}</div></div><img class="vault" src="${src('vault')}" alt=""></div>`}
 
 function renderHome(){const c=current();
   const el=document.getElementById('home');
   el.className='view'+(el.classList.contains('active')?' active':'')+(c.gold?' golden':'');
-  el.innerHTML=`${wAlliance()}${wTrain()}${wMinis()}
-   <div class="gbanner"><div class="rays"></div><div class="gb-in">${I('@arms-badge')}<div><div class="gb-t gf ol">${t('GOLDEN HOUR')}</div><div class="gb-s">${t(c.ph.n)} × ${t(c.vs.n)} · ${t('ends in')} <span data-cd>${countdown()}</span></div></div><div class="x2 gf ol">×2</div></div></div>
-   ${wArms()}${wVS()}${wSponsor()}
+  el.innerHTML=`${wAlliance()}${S.sub?wTrain()+wMinis():''}
+   ${wEvents()}${wSponsor()}
    <div class="dots"><i></i><i></i><i></i></div>
    <div class="dock"><div class="dapp" style="background:#ffffff2a"></div><div class="dapp" style="background:#ffffff2a"></div><div class="dapp" style="background:url(assets/g/appicon.jpg) center/cover" onclick="go('arms')"></div><div class="dapp" style="background:#ffffff2a"></div></div>`;
 }
